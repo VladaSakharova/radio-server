@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Radio Admin</title>
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --card: #ffffff;
+            --text: #1d1d1f;
+            --muted: #6e6e73;
+            --accent: #0071e3;
+            --border: #d2d2d7;
+            --ok: #1a9d4a;
+            --danger: #d93025;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #161618;
+                --card: #232326;
+                --text: #f5f5f7;
+                --muted: #a1a1a6;
+                --accent: #2997ff;
+                --border: #3a3a3d;
+                --ok: #30d158;
+                --danger: #ff6961;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .wrap {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 16px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--muted);
+        }
+
+        .dot.on {
+            background: var(--ok);
+        }
+
+        .error {
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card, section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        section {
+            margin-bottom: 16px;
+        }
+
+        .label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .value {
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        .now {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 9px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        button.danger {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        button:disabled {
+            opacity: .4;
+            cursor: default;
+        }
+
+        input[type=text] {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text);
+            font-size: 14px;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 7px 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 90px;
+        }
+
+        .bar {
+            flex: 1;
+            background: var(--accent);
+            border-radius: 3px 3px 0 0;
+            min-height: 2px;
+            opacity: .85;
+        }
+
+        .axis {
+            display: flex;
+            gap: 4px;
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .axis span {
+            flex: 1;
+            text-align: center;
+        }
+
+        .hint {
+            margin: 0 0 12px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .row .name {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .row button {
+            padding: 4px 10px;
+            font-size: 13px;
+        }
+
+        .badge {
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--ok);
+            color: #fff;
+        }
+
+        .msg {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        @media (max-width: 700px) {
+            .cards, .two {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1>Radio Admin</h1>
+        <div class="status"><span id="dot" class="dot"></span><span id="statusText">Завантаження…</span></div>
+    </header>
+
+    <div id="error" class="error" hidden>Немає зв'язку з сервером або доступ заборонено</div>
+
+    <div class="cards">
+        <div class="card"><div class="label">Слухачів онлайн</div><div class="value" id="mActive">0</div></div>
+        <div class="card"><div class="label">Усього підключень</div><div class="value" id="mTotal">0</div></div>
+        <div class="card"><div class="label">Загальний час прослуховування</div><div class="value" id="mTime">0:00</div></div>
+    </div>
+
+    <section>
+        <div class="label">Зараз грає</div>
+        <div class="now" id="now">—</div>
+        <div class="sub" id="activeName"></div>
+        <div class="actions">
+            <button id="skipBtn" class="primary">Наступний трек</button>
+            <button id="toggleBtn" class="danger">Зупинити мовлення</button>
+        </div>
+    </section>
+
+    <div class="two">
+        <section><h2>Підключені слухачі</h2><table id="listeners"></table></section>
+        <section><h2>Найпопулярніші треки</h2><table id="top"></table></section>
+    </div>
+
+    <section>
+        <h2>Підключення за годинами доби</h2>
+        <div class="bars" id="hours"></div>
+        <div class="axis" id="axis"></div>
+    </section>
+
+    <section>
+        <h2>Плейлисти</h2>
+        <p class="hint">Оберіть, який плейлист звучить в ефірі. Новий плейлист створюється нижче.</p>
+        <div id="playlists"></div>
+        <div class="msg" id="plMsg" style="margin-top: 10px;"></div>
+    </section>
+
+    <section>
+        <h2 id="editorTitle">Новий плейлист</h2>
+        <input id="plName" type="text" placeholder="Назва плейлиста" maxlength="100">
+        <p class="hint" style="margin-top: 12px;">Позначте треки й змініть їх порядок стрілками.</p>
+        <div id="library"></div>
+        <div class="actions" style="margin-top: 14px;">
+            <button id="saveBtn" class="primary">Зберегти плейлист</button>
+            <button id="newBtn">Очистити</button>
+            <button id="rescanBtn">Оновити бібліотеку</button>
+            <span class="msg" id="saveMsg"></span>
+        </div>
+    </section>
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+    let broadcasting = false;
+    let library = [];
+    let editorReady = false;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function fmt(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        return h > 0 ? h + ':' + pad(m) + ':' + pad(s % 60) : m + ':' + pad(s % 60);
+    }
+
+    function cell(tag, text) {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        return element;
+    }
+
+    function smallButton(label, handler) {
+        const button = cell('button', label);
+        button.addEventListener('click', handler);
+        return button;
+    }
+
+    function describe(error) {
+        if (error.status === 409) return 'Активний плейлист видалити не можна';
+        if (error.status === 400) return 'Некоректні дані';
+        return 'Помилка запиту';
+    }
+
+    async function api(path, options) {
+        const response = await fetch(path, options);
+        if (!response.ok) {
+            const error = new Error('HTTP ' + response.status);
+            error.status = response.status;
+            throw error;
+        }
+        return response.json();
+    }
+
+    function post(path, body) {
+        return api(path, { method: 'POST', body: body || '' });
+    }
+
+    function fillTable(table, headers, rows, emptyText) {
+        table.replaceChildren();
+        const head = document.createElement('tr');
+        headers.forEach(h => head.appendChild(cell('th', h)));
+        table.appendChild(head);
+        if (rows.length === 0) {
+            const tr = document.createElement('tr');
+            const td = cell('td', emptyText);
+            td.colSpan = headers.length;
+            td.className = 'muted';
+            tr.appendChild(td);
+            table.appendChild(tr);
+            return;
+        }
+        rows.forEach(row => {
+            const tr = document.createElement('tr');
+            row.forEach(value => tr.appendChild(cell('td', String(value))));
+            table.appendChild(tr);
+        });
+    }
+
+    function renderHours(byHour) {
+        const bars = $('hours');
+        const axis = $('axis');
+        bars.replaceChildren();
+        axis.replaceChildren();
+        const max = Math.max(1, ...Object.values(byHour));
+        for (let hour = 0; hour < 24; hour++) {
+            const count = byHour[hour] || 0;
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.height = (count / max * 100) + '%';
+            bar.title = hour + ':00 — ' + count;
+            bars.appendChild(bar);
+            axis.appendChild(cell('span', hour % 3 === 0 ? String(hour) : ''));
+        }
+    }
+
+    async function runPlaylistAction(path, name) {
+        try {
+            await post(path, name);
+            $('plMsg').textContent = '';
+            await refresh();
+        } catch (e) {
+            $('plMsg').textContent = describe(e);
+        }
+    }
+
+    function renderPlaylists(playlists) {
+        const box = $('playlists');
+        box.replaceChildren();
+        if (playlists.length === 0) {
+            const empty = cell('div', 'Плейлистів поки немає');
+            empty.className = 'muted';
+            box.appendChild(empty);
+            return;
+        }
+        playlists.forEach(p => {
+            const row = document.createElement('div');
+            row.className = 'row';
+
+            const name = cell('span', p.name + ' · ' + p.files.length + ' тр.');
+            name.className = 'name';
+            row.appendChild(name);
+
+            if (p.active) {
+                row.appendChild(cell('span', 'Грає зараз')).className = 'badge';
+            } else {
+                row.appendChild(smallButton('Увімкнути',
+                    () => runPlaylistAction('/admin/playlist/activate', p.name)));
+            }
+            row.appendChild(smallButton('Редагувати', () => openEditor(p)));
+            if (!p.active) {
+                row.appendChild(smallButton('Видалити', () => {
+                    if (confirm('Видалити плейлист «' + p.name + '»?')) {
+                        runPlaylistAction('/admin/playlist/delete', p.name);
+                    }
+                }));
+            }
+            box.appendChild(row);
+        });
+    }
+
+    function openEditor(playlist) {
+        $('editorTitle').textContent = playlist ? 'Редагування: ' + playlist.name : 'Новий плейлист';
+        $('plName').value = playlist ? playlist.name : '';
+        $('saveMsg').textContent = '';
+
+        const selected = playlist ? playlist.files : [];
+        const byFile = new Map(library.map(track => [track.file, track]));
+        const ordered = [];
+        selected.forEach(file => { if (byFile.has(file)) ordered.push(byFile.get(file)); });
+        library.forEach(track => { if (!selected.includes(track.file)) ordered.push(track); });
+
+        const box = $('library');
+        box.replaceChildren();
+        ordered.forEach(track => {
+            const row = document.createElement('div');
+            row.className = 'row';
+            row.dataset.file = track.file;
+
+            const check = document.createElement('input');
+            check.type = 'checkbox';
+            check.checked = selected.includes(track.file);
+
+            const name = cell('span', track.artist + ' — ' + track.title);
+            name.className = 'name';
+            const duration = cell('span', fmt(track.duration));
+            duration.className = 'muted';
+
+            const up = smallButton('↑', () => {
+                if (row.previousElementSibling) box.insertBefore(row, row.previousElementSibling);
+            });
+            const down = smallButton('↓', () => {
+                if (row.nextElementSibling) box.insertBefore(row.nextElementSibling, row);
+            });
+
+            row.append(check, name, duration, up, down);
+            box.appendChild(row);
+        });
+        editorReady = true;
+    }
+
+    function render(data) {
+        broadcasting = data.broadcasting;
+        library = data.library;
+
+        $('dot').className = 'dot' + (broadcasting ? ' on' : '');
+        $('statusText').textContent = broadcasting ? 'мовлення активне' : 'мовлення зупинено';
+        $('toggleBtn').textContent = broadcasting ? 'Зупинити мовлення' : 'Запустити мовлення';
+        $('toggleBtn').className = broadcasting ? 'danger' : 'primary';
+        $('skipBtn').disabled = !broadcasting;
+
+        $('now').textContent = data.currentTrack || '—';
+        $('activeName').textContent = data.activePlaylist ? 'Плейлист: ' + data.activePlaylist : '';
+        $('mActive').textContent = data.stats.activeListeners;
+        $('mTotal').textContent = data.stats.totalSessions;
+        $('mTime').textContent = fmt(data.stats.totalListeningSeconds);
+
+        fillTable($('listeners'), ['Адреса', 'Якість', 'Тривалість'],
+            data.listeners.map(l => [l.address, l.bitrate + ' kb/s', fmt(l.seconds)]),
+            'Слухачів немає');
+        fillTable($('top'), ['Трек', 'Програвань', 'Слухачів'],
+            data.stats.topTracks.map(t => [t.artist + ' — ' + t.title, t.plays, t.listeners]),
+            'Даних поки немає');
+        renderHours(data.stats.sessionsByHour);
+        renderPlaylists(data.playlists);
+
+        if (!editorReady) {
+            openEditor(null);
+        }
+    }
+
+    async function refresh() {
+        try {
+            render(await api('/admin/data'));
+            $('error').hidden = true;
+        } catch (e) {
+            $('error').hidden = false;
+        }
+    }
+
+    $('skipBtn').addEventListener('click', async () => {
+        try { await post('/admin/skip'); await refresh(); } catch (e) { $('error').hidden = false; }
+    });
+
+    $('toggleBtn').addEventListener('click', async () => {
+        try { await post(broadcasting ? '/admin/stop' : '/admin/start'); await refresh(); }
+        catch (e) { $('error').hidden = false; }
+    });
+
+    $('newBtn').addEventListener('click', () => openEditor(null));
+
+    $('rescanBtn').addEventListener('click', async () => {
+        try {
+            await post('/admin/rescan');
+            editorReady = false;   // перемалювати редактор із новим списком треків
+            await refresh();
+            $('saveMsg').textContent = 'Бібліотеку оновлено';
+        } catch (e) {
+            $('saveMsg').textContent = 'Не вдалося оновити бібліотеку';
+        }
+    });
+
+    $('saveBtn').addEventListener('click', async () => {
+        const name = $('plName').value.trim();
+        const files = [...document.querySelectorAll('#library .row')]
+            .filter(row => row.querySelector('input').checked)
+            .map(row => row.dataset.file);
+        if (!name) {
+            $('saveMsg').textContent = 'Введіть назву плейлиста';
+            return;
+        }
+        if (files.length === 0) {
+            $('saveMsg').textContent = 'Оберіть хоча б один трек';
+            return;
+        }
+        try {
+            await post('/admin/playlist/save', [name, ...files].join('\n'));
+            $('saveMsg').textContent = 'Плейлист збережено';
+            $('editorTitle').textContent = 'Редагування: ' + name;
+            await refresh();
+        } catch (e) {
+            $('saveMsg').textContent = describe(e);
+        }
+    });
+
+    refresh();
+    setInterval(refresh, 3000);
+</script>
+</body>
+</html>

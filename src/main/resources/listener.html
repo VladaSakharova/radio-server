@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Online Radio</title>
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --card: #ffffff;
+            --text: #1d1d1f;
+            --muted: #6e6e73;
+            --accent: #0071e3;
+            --border: #d2d2d7;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #161618;
+                --card: #232326;
+                --text: #f5f5f7;
+                --muted: #a1a1a6;
+                --accent: #2997ff;
+                --border: #3a3a3d;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .card {
+            width: min(420px, 92vw);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        h1 {
+            margin: 0 0 20px;
+            font-size: 22px;
+        }
+
+        .label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .quality {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .quality button {
+            flex: 1;
+            padding: 10px 0;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .quality button.active {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        #listen {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #status {
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--muted);
+            min-height: 18px;
+        }
+
+        audio {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Online Radio</h1>
+    <div class="label">Якість звуку, kb/s</div>
+    <div class="quality">
+        <button data-bitrate="64">64</button>
+        <button data-bitrate="96">96</button>
+        <button data-bitrate="128" class="active">128</button>
+        <button data-bitrate="192">192</button>
+        <button data-bitrate="224">224</button>
+    </div>
+    <button id="listen">Слухати</button>
+    <div id="status">Натисніть «Слухати»</div>
+    <audio id="player"></audio>
+</div>
+
+<script>
+    const audio = document.getElementById('player');
+    const statusEl = document.getElementById('status');
+    const listenBtn = document.getElementById('listen');
+    const qualityButtons = document.querySelectorAll('.quality button');
+
+    let bitrate = 128;
+    let playing = false;
+
+    function setStatus(text) {
+        statusEl.textContent = text;
+    }
+
+    function startPlayback() {
+        audio.src = '/stream?bitrate=' + bitrate + '&t=' + Date.now();
+        audio.play().then(() => {
+            playing = true;
+            listenBtn.textContent = 'Зупинити';
+            setStatus('Підключено · ' + bitrate + ' kb/s');
+        }).catch(() => {
+            playing = false;
+            setStatus('Потік недоступний');
+        });
+    }
+
+    function stopPlayback() {
+        playing = false;
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        listenBtn.textContent = 'Слухати';
+        setStatus('Відключено');
+    }
+
+    listenBtn.addEventListener('click', () => {
+        if (playing) {
+            stopPlayback();
+        } else {
+            startPlayback();
+        }
+    });
+
+    qualityButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            qualityButtons.forEach(b => b.classList.remove('active'));
+            button.classList.add('active');
+            bitrate = Number(button.dataset.bitrate);
+            if (playing) {
+                startPlayback();
+            }
+        });
+    });
+
+    audio.addEventListener('error', () => {
+        if (playing) {
+            stopPlayback();
+            setStatus('Потік недоступний');
+        }
+    });
+</script>
+</body>
+</html>
